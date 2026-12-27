@@ -77,6 +77,12 @@ details summary{cursor:pointer;color:var(--blue);font-size:14px;margin-top:6px}
 .warn{background:#2a2417;border:1px solid #5b4520;color:#f2cd8a;border-radius:12px;padding:11px;font-size:14px;margin-top:10px}
 .ok{background:#16281e;border:1px solid #2f5240;color:#9fe6bf;border-radius:12px;padding:11px;font-size:14px;margin-top:10px}
 a.lnk{color:var(--blue);text-decoration:none;font-size:15px}
+.busy{position:fixed;inset:0;background:#000c;z-index:70;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:#eaf2ec;font-size:17px;padding:24px;text-align:center}
+.busy .sp{width:40px;height:40px;border:4px solid #2b3a32;border-top-color:#3aa86b;border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ocrrow{display:grid;grid-template-columns:1.5fr .7fr .8fr .85fr auto;gap:6px;margin-bottom:6px}
+.ocrrow input{padding:9px;min-height:44px;font-size:15px}
+.hintline{color:var(--mut);font-size:12.5px;margin-top:6px;line-height:1.4}
 .thumb{width:58px;height:58px;border-radius:10px;object-fit:cover;background:var(--card2);border:1px solid var(--line);display:block;flex:0 0 auto}
 .photo-full{width:100%;max-height:46vh;object-fit:contain;border-radius:12px;display:block;background:#0b100e}
 .pbtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -256,7 +262,9 @@ function drawPhotoBox(){
     '<button class="btn sm" onclick="pickPhoto(\''+draft.id+'\',\'cam\')">📷 صوّر الفاتورة</button>'+
     '<button class="btn alt sm" onclick="pickPhoto(\''+draft.id+'\',\'gal\')">🖼 من المعرض</button>'+
     (has?'<button class="btn red sm" onclick="removePhoto(\''+draft.id+'\')">حذف الصورة</button>':'')+
-    '</div>';
+    '</div>'+
+    (has?'<div class="pbtns"><button class="btn alt sm" onclick="ocrFromEditor()">🔎 اقرأ الفاتورة</button></div>'+
+    '<div class="hintline">القارئ بيقرا الفواتير المطبوعة بس. الخط اليدوي مش بيتقري — بتتفتح مراجعة تعدّل فيها قبل الحفظ.</div>':'');
   if(has){const im=$('#pvimg'),d=getPhoto(draft.id);if(im&&d)im.src=d;}
 }
 function loadDetailPhoto(id){
@@ -268,7 +276,9 @@ function loadDetailPhoto(id){
     '<button class="btn sm" onclick="pickPhoto(\''+id+'\',\'cam\')">📷 صوّر</button>'+
     '<button class="btn alt sm" onclick="pickPhoto(\''+id+'\',\'gal\')">🖼 معرض</button>'+
     (has?'<button class="btn red sm" onclick="removePhoto(\''+id+'\')">حذف</button>':'')+
-    '</div>';
+    '</div>'+
+    (has?'<div class="pbtns"><button class="btn alt sm" onclick="ocrInvoice(\''+id+'\')">🔎 اقرأ الفاتورة</button></div>'+
+    '<div class="hintline">بيقرا المطبوع بس — الخط اليدوي مش بيتقري.</div>':'');
   if(has){const im=$('#dimg'),d=getPhoto(id);if(im&&d)im.src=d;}
 }
 function removePhoto(id){
@@ -842,6 +852,123 @@ function loadDemo(){
   S.office.push({id:uid(),office:'ظباط',type:'مصروف',desc:'مصاريف الاوفيس',amount:380,date:iso(3)});
   S.cashManual.push({id:uid(),dir:'in',desc:'مبيعات نقدية',amount:850,date:iso(3)});
   save();toast('تم تحميل بيانات المثال');go('home');
+}
+
+/* ============ قراءة الفاتورة (OCR) ============ */
+let tessP=null;
+function loadTess(){
+  if(window.Tesseract)return Promise.resolve(window.Tesseract);
+  if(tessP)return tessP;
+  tessP=new Promise(function(res,rej){
+    var s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    s.onload=function(){res(window.Tesseract);};
+    s.onerror=function(){tessP=null;rej(new Error('load'));};
+    document.head.appendChild(s);
+  });
+  return tessP;
+}
+function busy(on,msg){
+  var b=document.getElementById('busy');
+  if(!on){if(b)b.remove();return;}
+  if(!b){b=document.createElement('div');b.id='busy';b.className='busy';document.body.appendChild(b);}
+  b.innerHTML='<div class="sp"></div><div>'+esc(msg||'')+'</div>';
+}
+function arDigits(s){return String(s||'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));});}
+function parseInvoiceText(raw){
+  var lines=arDigits(raw).split(/\r?\n/).map(function(s){return s.replace(/[|•·_]+/g,' ').replace(/\s+/g,' ').trim();}).filter(Boolean);
+  var rows=[];
+  var head=/^(فاتورة|invoice|اجمال|إجمال|total|تاريخ|date|رقم|no\b|التوقيع|signature|الصنف|الكمية|السعر|البيان|item|qty|price|amount|كود|code|تليفون|هاتف|عنوان|شكرا|مرحبا)/i;
+  lines.forEach(function(L){
+    var nums=(L.match(/\d+(?:[.,]\d{1,2})?/g)||[]).map(function(x){return parseFloat(x.replace(',','.'));});
+    if(!nums.length)return;
+    var name=L.replace(/\d+(?:[.,]\d{1,2})?/g,' ').replace(/[^\u0600-\u06FFa-zA-Z\s]/g,' ').replace(/\s+/g,' ').trim();
+    if(head.test(name))return;
+    if(name.replace(/\s/g,'').length<2)return;
+    var q='',b='',t='';
+    var dec=nums.filter(function(n){return Math.abs(n-Math.round(n))>0.001;});
+    var ints=nums.filter(function(n){return Math.abs(n-Math.round(n))<=0.001;});
+    if(nums.length===3){
+      var a=nums[0],c=nums[1],d=nums[2];
+      if(Math.abs(a*c-d)<=Math.max(1,d*0.03)){q=a;b=c;t=d;}
+      else{q=a;b=c;t='';}
+    }else if(nums.length===2){
+      if(ints.length===1&&dec.length===1){q=ints[0];b=dec[0];}
+      else{q=nums[0];b=nums[1];}
+    }else if(nums.length===1){
+      if(dec.length===1){t=nums[0];}else{q=nums[0];}
+    }else{return;}
+    rows.push({name:name,qty:q,buy:b,total:t});
+  });
+  return rows;
+}
+let ocrCtx=null;
+function ocrFromEditor(){
+  if(!draft)return;
+  if($('#i_sup')){draft.supplier=$('#i_sup').value.trim();draft.date=$('#i_date').value||draft.date;draft.no=$('#i_no').value.trim();draft.lines=readLines().filter(function(l){return l.name||l.qty||l.buy||l.sell;});}
+  ocrInvoice(draft.id);
+}
+function ocrInvoice(invId){
+  var data=getPhoto(invId);
+  if(!data){toast('مفيش صورة للفاتورة — صوّرها الأول');return;}
+  busy(true,'بجهّز قارئ الفواتير… أول مرة بس');
+  loadTess().then(function(T){
+    busy(true,'بقرا الفاتورة… 0%');
+    var last=-1;
+    return T.recognize(data,'ara+eng',{logger:function(m){
+      if(m.status==='recognizing text'){var p=Math.round((m.progress||0)*100);if(p!==last){last=p;busy(true,'بقرا الفاتورة… '+p+'%');}}
+    }}).then(function(res){
+      busy(false);
+      var text=(res&&res.data&&res.data.text)||'';
+      var rows=parseInvoiceText(text);
+      openOcrReview(invId,rows,text);
+    });
+  }).catch(function(){busy(false);toast('القارئ محتاج نت أول مرة عشان يتحمّل — جرب لما يبقى فيه نت');});
+}
+function openOcrReview(invId,rows,raw){
+  ocrCtx={invId:invId};
+  var h='<h3>مراجعة اللي اتقرا</h3>';
+  h+='<div class="warn">القارئ بيقرا الفواتير المطبوعة بس — الخط اليدوي مش بيتقري. راجع كل سطر وعدّل أو احذف قبل التطبيق، ومفيش حاجة بتتحفظ غير لما تحفظ الفاتورة.</div>';
+  h+='<div class="lrow" style="margin-top:10px"><div class="hdr-l">الصنف</div><div class="hdr-l">كمية</div><div class="hdr-l">شراء</div><div class="hdr-l">الإجمالي</div><div></div></div>';
+  h+='<div id="ocrRows"></div>';
+  h+='<button class="btn alt" style="margin-top:6px" onclick="ocrAddRow()">＋ سطر</button>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn" onclick="applyOcr()">تطبيق على الفاتورة</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="ocrBack()">رجوع من غير تطبيق</button></div>';
+  h+='<details style="margin-top:12px"><summary>النص اللي اتقرا من الصورة</summary><div class="mini" style="white-space:pre-wrap;font-size:13px">'+esc(raw||'')+'</div></details>';
+  openSheet(h);
+  if(!rows.length){ocrAddRow();toast('مفيش سطور واضحة — اكتبها بنفسك');}
+  else rows.forEach(function(r){ocrAddRow(r);});
+}
+function ocrAddRow(r){
+  var d=r||{name:'',qty:'',buy:'',total:''};
+  var w=document.createElement('div');w.className='ocrrow';
+  var vq=(d.qty===''||d.qty==null)?'':d.qty, vb=(d.buy===''||d.buy==null)?'':d.buy, vt=(d.total===''||d.total==null)?'':d.total;
+  w.innerHTML='<input class="on" value="'+esc(d.name||'')+'" placeholder="الصنف">'+
+    '<input class="oq" type="number" inputmode="decimal" value="'+vq+'" placeholder="0">'+
+    '<input class="ob" type="number" inputmode="decimal" value="'+vb+'" placeholder="0">'+
+    '<input class="ot" type="number" inputmode="decimal" value="'+vt+'" placeholder="0">'+
+    '<button class="x" onclick="this.parentNode.remove()">×</button>';
+  var box=document.getElementById('ocrRows');if(box)box.appendChild(w);
+}
+function ocrBack(){
+  var id=ocrCtx&&ocrCtx.invId;
+  closeSheet();
+  var inv=id?S.invoices.find(function(i){return i.id===id;}):null;
+  if(inv)openInvoice(id);else if(draft)drawInvoiceEditor();
+}
+function applyOcr(){
+  var rows=[].map.call(document.querySelectorAll('#ocrRows .ocrrow'),function(r){
+    return {name:r.querySelector('.on').value.trim(),qty:num(r.querySelector('.oq').value),buy:num(r.querySelector('.ob').value),sell:0};
+  }).filter(function(r){return r.name||r.qty||r.buy;});
+  var id=ocrCtx&&ocrCtx.invId;
+  closeSheet();
+  if(!rows.length){toast('مفيش سطور نضيفها');return;}
+  var inv=id?S.invoices.find(function(i){return i.id===id;}):null;
+  if(inv&&(!draft||draft.id!==id))openInvoice(id);
+  if(!draft)openInvoice();
+  draft.lines=draft.lines.concat(rows);
+  drawInvoiceEditor();
+  toast('اتضافت '+rows.length+' سطر — راجعها واملأ سعر البيع واحفظ');
 }
 
 /* ============ تشغيل ============ */
