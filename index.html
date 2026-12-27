@@ -887,7 +887,9 @@ function parseInvoiceText(raw){
     nums=nums.filter(function(n){return String(n).replace('.','').length<7;});
     if(!nums.length)return;
     var name=L.replace(/\d+(?:[.,]\d{1,2})?/g,' ').replace(/[^\u0600-\u06FFa-zA-Z\s]/g,' ').replace(/\s+/g,' ').trim();
-    if(head.test(name))return;
+    var bare=name.replace(/^ال/,'');
+    if(head.test(name)||head.test(bare))return;
+    if(/\d{1,2}\/\d{1,2}\/\d{2,4}/.test(L))return;
     if(name.replace(/\s/g,'').length<2)return;
     if(nums.length===1&&nums[0]>=1000&&name.replace(/\s/g,'').length<=7)return;
     var q='',b='',t='';
@@ -903,6 +905,7 @@ function parseInvoiceText(raw){
       if(Math.abs(nums[0]-Math.round(nums[0]))>0.001){t=nums[0];}else{q=nums[0];}
     }
     if(q!==''&&q>10000)return;
+    if(b===''&&t==='')return;
     rows.push({name:name,qty:q,buy:b,total:t});
   });
   return rows;
