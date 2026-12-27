@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>حسابات الكانتين</title>
+<meta name="theme-color" content="#0f1a14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#0e1512;--card:#17211c;--card2:#1f2c25;--line:#2b3a32;--txt:#eaf2ec;--mut:#9db0a5;--green:#3aa86b;--red:#e0594c;--amber:#dfa53c;--blue:#4a93d6;--violet:#9a7bd8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:17px;line-height:1.5;padding-bottom:92px;padding-top:56px}
+header{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;background:#0e1512f2;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:20}
+header h1{font-size:18px;margin:0;font-weight:700}
+header .hb{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:8px 12px;font-size:15px}
+main{padding:12px 12px 8px}
+.hero{background:linear-gradient(160deg,#1c3a2a,#16241d);border:1px solid #2f5240;border-radius:20px;padding:18px;margin-bottom:12px}
+.hero .lbl{color:#a9c7b6;font-size:15px}
+.hero .big{font-size:40px;font-weight:800;letter-spacing:-.5px;margin:2px 0 0}
+.hero .big small{font-size:17px;font-weight:600;color:#a9c7b6}
+.hero .sub{color:#93ad9f;font-size:13px;margin-top:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:92px;display:flex;flex-direction:column;justify-content:space-between}
+.card .t{font-size:14px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.card .v{font-size:22px;font-weight:800;margin-top:6px}
+.card .n{font-size:12px;color:var(--mut);margin-top:2px}
+.card.wide{grid-column:1 / -1}
+.g{color:var(--green)}.r{color:var(--red)}.a{color:var(--amber)}.b{color:var(--blue)}.v2{color:var(--violet)}
+.sec{margin:18px 0 8px;display:flex;align-items:center;justify-content:space-between}
+.sec h2{font-size:16px;margin:0;font-weight:700}
+.btn{background:var(--green);color:#04150c;border:0;border-radius:14px;padding:14px 16px;font-size:17px;font-weight:800;min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.btn.alt{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.red{background:#3a1f1c;color:#ffb4ab;border:1px solid #6b342d}
+.btn.sm{min-height:44px;padding:10px 12px;font-size:15px;width:auto;border-radius:12px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.item .l1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.item .nm{font-weight:700;font-size:16px}
+.item .am{font-weight:800;font-size:17px;white-space:nowrap}
+.item .l2{display:flex;justify-content:space-between;gap:8px;color:var(--mut);font-size:13px;margin-top:4px;flex-wrap:wrap}
+.item .l3{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pill{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--mut)}
+.pill.g{color:#8fe0b0;border-color:#2f5240;background:#16281e}
+.pill.r{color:#ffb4ab;border-color:#5c2e28;background:#2a1a17}
+.pill.a{color:#f2cd8a;border-color:#5b4520;background:#2a2417}
+.tabs2{display:flex;gap:8px;margin-bottom:12px;background:var(--card);padding:6px;border-radius:14px;border:1px solid var(--line)}
+.tabs2 button{flex:1;background:transparent;border:0;color:var(--mut);font-size:16px;font-weight:700;padding:10px;border-radius:10px}
+.tabs2 button.on{background:var(--card2);color:var(--txt)}
+.empty{color:var(--mut);text-align:center;padding:28px 12px;font-size:15px}
+nav#tabs{position:fixed;bottom:0;left:0;right:0;height:74px;display:grid;grid-template-columns:repeat(5,1fr);background:#0e1512f5;border-top:1px solid var(--line);backdrop-filter:blur(8px);z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav#tabs button{background:transparent;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-family:inherit}
+nav#tabs button .ic{font-size:21px;line-height:1}
+nav#tabs button.on{color:#7fe3a9}
+.sheet-wrap{position:fixed;inset:0;background:#000a;z-index:40;display:none;align-items:flex-end}
+.sheet-wrap.on{display:flex}
+.sheet{background:#121b16;width:100%;max-height:94vh;overflow:auto;border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:14px 14px 24px}
+.sheet h3{margin:2px 0 12px;font-size:19px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 5px}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px;font-size:17px;font-family:inherit;min-height:52px}
+input:focus,select:focus{outline:2px solid #2f6b4b;border-color:#2f6b4b}
+.lrow{display:grid;grid-template-columns:1.4fr .7fr .8fr .8fr auto;gap:6px;align-items:center;margin-bottom:6px}
+.lrow input{padding:10px;min-height:46px;font-size:15px}
+.lrow .x{background:#2a1a17;border:1px solid #5c2e28;color:#ffb4ab;border-radius:10px;width:40px;height:46px;font-size:18px}
+.hdr-l{font-size:11px;color:var(--mut);text-align:center}
+.total{display:flex;justify-content:space-between;padding:12px;background:var(--card2);border-radius:12px;margin-top:10px;font-weight:800}
+.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#1f3d2b;color:#c9f3da;border:1px solid #35624a;padding:11px 18px;border-radius:99px;font-size:15px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--mut);margin-top:10px}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #22302a;font-size:15px}
+.kv:last-child{border-bottom:0}
+.kv b{font-weight:800}
+details summary{cursor:pointer;color:var(--blue);font-size:14px;margin-top:6px}
+.warn{background:#2a2417;border:1px solid #5b4520;color:#f2cd8a;border-radius:12px;padding:11px;font-size:14px;margin-top:10px}
+.ok{background:#16281e;border:1px solid #2f5240;color:#9fe6bf;border-radius:12px;padding:11px;font-size:14px;margin-top:10px}
+a.lnk{color:var(--blue);text-decoration:none;font-size:15px}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">حسابات الكانتين</h1><button class="hb" onclick="go('backup')">💾 نسخة</button></header>
+<main id="view"></main>
+<nav id="tabs">
+<button data-nav="home" onclick="go('home')"><span class="ic">🏠</span>الرئيسية</button>
+<button data-nav="supplier" onclick="go('supplier')"><span class="ic">🧾</span>التاجر</button>
+<button data-nav="ledgers" onclick="go('ledgers')"><span class="ic">📋</span>التقريشات</button>
+<button data-nav="cash" onclick="go('cash')"><span class="ic">💵</span>النقدي</button>
+<button data-nav="more" onclick="go('more')"><span class="ic">⋯</span>المزيد</button>
+</nav>
+<div class="sheet-wrap" id="sw" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ============ أدوات ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const num=v=>{const x=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(x)?x:0;};
+const r2=v=>Math.round(num(v)*100)/100;
+const fm=v=>{const x=r2(v);return x.toLocaleString('en-US',{maximumFractionDigits:2});};
+const fmp=v=>{const x=r2(v);return (x>0?'+':'')+fm(x);};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dshort=d=>{if(!d)return '—';const p=String(d).split('-');return p.length===3?(p[2]+'/'+p[1]+'/'+p[0]):d;};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
+
+/* ============ الحفظ والتخزين ============ */
+const KEY='canteen_data_v1';
+const SNAPS=['canteen_snap_a','canteen_snap_b','canteen_snap_c'];
+function blankState(){return{v:1,created:Date.now(),updatedAt:Date.now(),
+  settings:{title:'حسابات الكانتين',unit:'كانتين الوحدة',opening:0,openingDate:today(),currency:'ج.م'},
+  invoices:[],carry:[],ledgers:{officers:[],soldiers:[]},petty:[],office:[],cashManual:[]};}
+function migrate(d){
+  const b=blankState();
+  if(!d||typeof d!=='object')return b;
+  d.settings=Object.assign(b.settings,d.settings||{});
+  d.invoices=Array.isArray(d.invoices)?d.invoices:[];
+  d.carry=Array.isArray(d.carry)?d.carry:[];
+  d.petty=Array.isArray(d.petty)?d.petty:[];
+  d.office=Array.isArray(d.office)?d.office:[];
+  d.cashManual=Array.isArray(d.cashManual)?d.cashManual:[];
+  d.ledgers=d.ledgers&&typeof d.ledgers==='object'?d.ledgers:{officers:[],soldiers:[]};
+  d.ledgers.officers=Array.isArray(d.ledgers.officers)?d.ledgers.officers:[];
+  d.ledgers.soldiers=Array.isArray(d.ledgers.soldiers)?d.ledgers.soldiers:[];
+  d.invoices.forEach(i=>{i.lines=Array.isArray(i.lines)?i.lines:[];i.payments=Array.isArray(i.payments)?i.payments:[];});
+  d.carry.forEach(c=>{c.lines=Array.isArray(c.lines)?c.lines:[];});
+  d.v=1;
+  return d;
+}
+function snapList(){return SNAPS.map(k=>{try{const o=JSON.parse(localStorage.getItem(k)||'null');return o&&o.data?{key:k,ts:o.ts,data:o.data}:null;}catch(e){return null;}});}
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw)return blankState();
+    return migrate(JSON.parse(raw));
+  }catch(e){
+    for(const s of snapList()){if(s)return migrate(s.data);}
+    return blankState();
+  }
+}
+function rotateSnaps(){
+  try{
+    let i=parseInt(localStorage.getItem('canteen_snap_i')||'0',10); if(!isFinite(i))i=0;
+    const next=SNAPS[i%SNAPS.length];
+    localStorage.setItem(next,JSON.stringify({ts:Date.now(),data:S}));
+    localStorage.setItem('canteen_snap_i',String((i+1)%SNAPS.length));
+  }catch(e){}
+}
+function save(){
+  S.updatedAt=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S));}
+  catch(e){toast('مش قادر أحفظ — المساحة على الموبايل ممتلئة');return false;}
+  rotateSnaps();
+  return true;
+}
+let S=load();
+
+/* ============ حسابات مشتقة ============ */
+function invTotals(inv){
+  let cost=0,retail=0;
+  (inv.lines||[]).forEach(l=>{cost+=num(l.qty)*num(l.buy);retail+=num(l.qty)*num(l.sell);});
+  const paid=(inv.payments||[]).reduce((a,p)=>a+num(p.amount),0);
+  return{cost:r2(cost),retail:r2(retail),profit:r2(retail-cost),paid:r2(paid),remaining:r2(cost-paid)};
+}
+function allInv(){const t={cost:0,retail:0,profit:0,paid:0,remaining:0,count:S.invoices.length};
+  S.invoices.forEach(i=>{const x=invTotals(i);for(const k in t)if(k!=='count')t[k]+=x[k];});
+  for(const k in t)if(k!=='count')t[k]=r2(t[k]);return t;}
+function ledgerTotals(g){let charge=0,pay=0;(S.ledgers[g]||[]).forEach(e=>{charge+=num(e.charge);pay+=num(e.pay);});return{charge:r2(charge),pay:r2(pay),remaining:r2(charge-pay)};}
+function personMap(g){const m={};(S.ledgers[g]||[]).forEach(e=>{const p=(e.person||'بدون اسم').trim();
+  if(!m[p])m[p]={charge:0,pay:0,last:''};m[p].charge+=num(e.charge);m[p].pay+=num(e.pay);
+  if(e.date>m[p].last)m[p].last=e.date;});
+  return Object.keys(m).map(p=>({person:p,charge:r2(m[p].charge),pay:r2(m[p].pay),remaining:r2(m[p].charge-m[p].pay),last:m[p].last}))
+    .sort((a,b)=>b.remaining-a.remaining);}
+function carryTotals(){let v=0,q=0;S.carry.forEach(c=>(c.lines||[]).forEach(l=>{v+=num(l.qty)*num(l.cost);q+=num(l.qty);}));return{value:r2(v),qty:r2(q),count:S.carry.length};}
+function officeTotals(name){let inn=0,out=0,back=0;S.office.filter(e=>e.office===name).forEach(e=>{
+  if(e.type==='عهدة')inn+=num(e.amount);else if(e.type==='مصروف')out+=num(e.amount);else back+=num(e.amount);});
+  return{in:r2(inn),out:r2(out),back:r2(back),balance:r2(inn-out-back)};}
+function pettyTotal(){return r2(S.petty.reduce((a,e)=>a+num(e.amount),0));}
+function cashMovements(){
+  const m=[];
+  if(num(S.settings.opening))m.push({date:S.settings.openingDate||'',desc:'رصيد افتتاحي',amount:num(S.settings.opening),dir:1,src:'رصيد'});
+  S.invoices.forEach(inv=>(inv.payments||[]).forEach(p=>m.push({date:p.date,desc:'دفعة للتاجر: '+(inv.supplier||'—'),amount:num(p.amount),dir:-1,src:'تاجر'})));
+  ['officers','soldiers'].forEach(g=>(S.ledgers[g]||[]).forEach(e=>{
+    if(num(e.pay))m.push({date:e.date,desc:'تحصيل '+(g==='officers'?'تقريشة صف ظباط':'تقريشة جنود')+': '+(e.person||''),amount:num(e.pay),dir:1,src:'تقريشة'});
+  }));
+  S.petty.forEach(e=>m.push({date:e.date,desc:'نثريات (مشتريات): '+(e.desc||''),amount:num(e.amount),dir:-1,src:'نثريات'}));
+  S.office.forEach(e=>{
+    if(e.type==='عهدة')m.push({date:e.date,desc:'عهدة اوفيس '+e.office,amount:num(e.amount),dir:-1,src:'اوفيس'});
+    else if(e.type==='رد')m.push({date:e.date,desc:'رد من اوفيس '+e.office,amount:num(e.amount),dir:1,src:'اوفيس'});
+  });
+  S.cashManual.forEach(e=>m.push({date:e.date,desc:e.desc||'حركة',amount:num(e.amount),dir:e.dir==='out'?-1:1,src:'يدوي'}));
+  return m.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+}
+function cashBalance(){return r2(cashMovements().reduce((a,m)=>a+m.dir*m.amount,0));}
+
+/* ============ التنقل ============ */
+let CUR='home', SUB={};
+function go(v,a){CUR=v;if(a!==undefined)SUB[v]=a;window.scrollTo(0,0);render();}
+function render(){
+  try{
+    const v=CUR;
+    let h='';
+    if(v==='home')h=viewHome();
+    else if(v==='supplier')h=viewSupplier();
+    else if(v==='ledgers')h=viewLedgers();
+    else if(v==='cash')h=viewCash();
+    else if(v==='more')h=viewMore();
+    else if(v==='carry')h=viewCarry();
+    else if(v==='petty')h=viewPetty();
+    else if(v==='office')h=viewOffice();
+    else if(v==='backup')h=viewBackup();
+    else if(v==='guide')h=viewGuide();
+    else h=viewHome();
+    $('#view').innerHTML=h;
+    $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.nav===v||(v==='more'&&['carry','petty','office','guide','backup'].includes(b.dataset.nav))));
+    $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.nav===v));
+  }catch(e){
+    $('#view').innerHTML='<div class="warn"><b>حصل خطأ في العرض</b><br>البيانات محفوظة. اضغط زر «نسخة» فوق للاسترجاع.<br><small>'+esc(e.message)+'</small></div>';
+  }
+}
+/* ============ الرئيسية ============ */
+function viewHome(){
+  const inv=allInv(),car=carryTotals(),off=ledgerTotals('officers'),sol=ledgerTotals('soldiers'),
+        ol=officeTotals('قادة'),oo=officeTotals('ظباط'),pt=pettyTotal(),cash=cashBalance();
+  const mv=cashMovements().slice(0,4);
+  let h='';
+  h+='<div class="hero"><div class="lbl">النقدي الحالي</div><div class="big">'+fm(cash)+' <small>'+esc(S.settings.currency)+'</small></div>'+
+     '<div class="sub">مستحق للتجار '+fm(inv.remaining)+' • مستحق من التقريشات '+fm(off.remaining+sol.remaining)+' • بضاعة مرحلة '+fm(car.value)+'</div></div>';
+  h+='<div class="grid">';
+  h+=card('🧾 فواتير التاجر (أجل)',fm(inv.remaining),'آجل غير مسدد من '+fm(inv.cost),'supplier');
+  h+=card('📈 ربح فواتير التاجر',fm(inv.profit),'على '+inv.count+' فاتورة (متوقع)','supplier','profit','g');
+  h+=card('📦 بضاعة مرحلة',fm(car.value),car.count+' تسجيل • '+fm(car.qty)+' وحدة','carry','','b');
+  h+=card('📋 تقريشة صف ظباط',fm(off.remaining),'عليهم '+fm(off.charge)+' • سددوا '+fm(off.pay),'ledgers','officers','a');
+  h+=card('📋 تقريشة جنود',fm(sol.remaining),'عليهم '+fm(sol.charge)+' • سددوا '+fm(sol.pay),'ledgers','soldiers','a');
+  h+=card('🧺 نثريات (مشتريات)',fm(pt),S.petty.length+' حركة مصروف','petty','','r');
+  h+=card('🏛️ اوفيس قادة',fm(ol.balance),'عهدة '+fm(ol.in)+' • مصروف '+fm(ol.out),'office','قادة','v2');
+  h+=card('🏛️ اوفيس ظباط',fm(oo.balance),'عهدة '+fm(oo.in)+' • مصروف '+fm(oo.out),'office','ظباط','v2');
+  h+='</div>';
+  h+='<div class="sec"><h2>آخر حركة على النقدي</h2><button class="btn alt sm" onclick="go(\'cash\')">الكل</button></div>';
+  if(!mv.length)h+='<div class="empty">مفيش حركات لسه</div>';
+  mv.forEach(m=>{h+='<div class="item"><div class="l1"><div class="nm" style="font-size:15px">'+esc(m.desc)+'</div>'+
+    '<div class="am '+(m.dir>0?'g':'r')+'">'+(m.dir>0?'+':'−')+fm(m.amount)+'</div></div>'+
+    '<div class="l2"><span>'+dshort(m.date)+'</span><span class="pill">'+esc(m.src)+'</span></div></div>';});
+  if(isEmptyData())h+='<div class="ok">البرنامج فاضي وبيبدأ من عندك. ابدأ من «التاجر» بفواتير التاجر، أو دوس تحت وشوفه ببيانات مثال.</div>'+
+    '<div class="row" style="margin-top:8px"><button class="btn alt" onclick="loadDemo()">👀 شوفه ببيانات مثال</button></div>';
+  h+='<div class="mini">كل حاجة محفوظة على الموبايل نفسه — مفيش نت مطلوب. اعمل نسخة احتياطية من زر «نسخة» فوق كل فترة.</div>';
+  return h;
+}
+function card(t,v,n,view,sub,cls){
+  return '<div class="card" onclick="go(\''+view+'\''+(sub?',\''+sub+'\'':'')+')"><div class="t">'+t+'</div>'+
+    '<div><div class="v '+(cls||'')+'">'+v+'</div><div class="n">'+esc(n)+'</div></div></div>';
+}
+
+/* ============ التاجر ============ */
+function viewSupplier(){
+  const tab=SUB.supplier||'inv',t=allInv();
+  let h='<div class="tabs2"><button class="'+(tab==='inv'?'on':'')+'" onclick="go(\'supplier\',\'inv\')">الفواتير</button>'+
+    '<button class="'+(tab==='profit'?'on':'')+'" onclick="go(\'supplier\',\'profit\')">ربح الفواتير</button></div>';
+  if(tab==='inv'){
+    h+='<div class="hero"><div class="lbl">إجمالي فواتير التاجر (أجل)</div><div class="big">'+fm(t.cost)+' <small>'+esc(S.settings.currency)+'</small></div>'+
+       '<div class="sub">مسدد '+fm(t.paid)+' • الباقي '+fm(t.remaining)+'</div></div>';
+    h+='<button class="btn" onclick="openInvoice()">＋ فاتورة تاجر جديدة</button>';
+    const list=S.invoices.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    h+='<div class="sec"><h2>الفواتير ('+list.length+')</h2></div>';
+    if(!list.length)h+='<div class="empty">مفيش فواتير. اضغط «فاتورة تاجر جديدة».</div>';
+    list.forEach(inv=>{const x=invTotals(inv);
+      h+='<div class="item" onclick="openInvoiceDetail(\''+inv.id+'\')">'+
+        '<div class="l1"><div class="nm">'+esc(inv.supplier||'تاجر بدون اسم')+'</div><div class="am">'+fm(x.cost)+'</div></div>'+
+        '<div class="l2"><span>'+dshort(inv.date)+(inv.no?' • فاتورة '+esc(inv.no):'')+'</span>'+
+        '<span class="pill '+(x.remaining>0.01?'r':'g')+'">'+(x.remaining>0.01?'باقي '+fm(x.remaining):'مسددة')+'</span>'+
+        '<span class="pill">'+(inv.lines||[]).length+' صنف</span></div>'+
+        '<div class="l2"><span>ربح متوقع '+fm(x.profit)+'</span></div></div>';});
+  }else{
+    h+='<div class="hero"><div class="lbl">ربح فواتير التاجر (متوقع)</div><div class="big g">'+fm(t.profit)+' <small>'+esc(S.settings.currency)+'</small></div>'+
+       '<div class="sub">فرق البيع عن الشراء على '+t.count+' فاتورة</div></div>';
+    h+='<div class="grid">'+card('إجمالي الشراء (تكلفة)',fm(t.cost),'اللي عليك للتجار','supplier','inv','r')+
+       card('إجمالي البيع (قيمة)',fm(t.retail),'لو اتباعت بأسعار البيع','supplier','inv','g')+'</div>';
+    h+='<div class="sec"><h2>تفصيل ربح كل فاتورة</h2></div>';
+    if(!S.invoices.length)h+='<div class="empty">مفيش فواتير لسه</div>';
+    const list=S.invoices.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+    list.forEach(inv=>{const x=invTotals(inv);const pct=x.cost?Math.round(x.profit/x.cost*100):0;
+      h+='<div class="item" onclick="openInvoiceDetail(\''+inv.id+'\')">'+
+        '<div class="l1"><div class="nm">'+esc(inv.supplier||'تاجر بدون اسم')+'</div><div class="am g">'+fm(x.profit)+'</div></div>'+
+        '<div class="l2"><span>'+dshort(inv.date)+'</span><span>شراء '+fm(x.cost)+'</span><span>بيع '+fm(x.retail)+'</span><span class="pill a">'+pct+'%</span></div></div>';});
+    h+='<div class="mini">الربح هنا = (سعر البيع − سعر الشراء) × الكمية لكل صنف في الفاتورة. يعني الربح المتوقع لما البضاعة تتباع بأسعار البيع. لو عايز ربح «محقق» بالسنتة، محتاجين نسجّل المبيعات — قولّي وأضيفها.</div>';
+  }
+  return h;
+}
+function openInvoiceDetail(id){
+  const inv=S.invoices.find(i=>i.id===id);if(!inv)return;
+  const x=invTotals(inv);
+  let h='<h3>'+(esc(inv.supplier||'فاتورة تاجر'))+'</h3>';
+  h+='<div class="kv"><span>التاريخ</span><b>'+dshort(inv.date)+'</b></div>';
+  if(inv.no)h+='<div class="kv"><span>رقم الفاتورة</span><b>'+esc(inv.no)+'</b></div>';
+  h+='<div class="kv"><span>إجمالي الشراء</span><b>'+fm(x.cost)+'</b></div>';
+  h+='<div class="kv"><span>إجمالي البيع</span><b>'+fm(x.retail)+'</b></div>';
+  h+='<div class="kv"><span>الربح المتوقع</span><b class="g">'+fm(x.profit)+'</b></div>';
+  h+='<div class="kv"><span>المسدد</span><b class="g">'+fm(x.paid)+'</b></div>';
+  h+='<div class="kv"><span>الباقي (أجل)</span><b class="r">'+fm(x.remaining)+'</b></div>';
+  h+='<div class="sec"><h2>الأصناف</h2></div>';
+  (inv.lines||[]).forEach(l=>{h+='<div class="item"><div class="l1"><div class="nm" style="font-size:15px">'+esc(l.name||'صنف')+'</div>'+
+    '<div class="am">'+fm(num(l.qty)*num(l.buy))+'</div></div><div class="l2"><span>'+fm(l.qty)+' × شراء '+fm(l.buy)+'</span><span>بيع '+fm(l.sell)+'</span>'+
+    '<span class="pill g">ربح '+fm((num(l.sell)-num(l.buy))*num(l.qty))+'</span></div></div>';});
+  h+='<div class="sec"><h2>الدفعات</h2></div>';
+  if(!(inv.payments||[]).length)h+='<div class="empty" style="padding:12px">مفيش دفعات — الفاتورة كلها أجل</div>';
+  (inv.payments||[]).forEach(p=>{h+='<div class="item"><div class="l1"><div class="nm" style="font-size:15px">دفعة</div><div class="am g">'+fm(p.amount)+'</div></div>'+
+    '<div class="l2"><span>'+dshort(p.date)+'</span><button class="btn red sm" onclick="delPayment(\''+inv.id+'\',\''+p.id+'\')">حذف</button></div></div>';});
+  h+='<div class="row" style="margin-top:12px"><button class="btn" onclick="openPayment(\''+inv.id+'\')">＋ دفعة للتاجر</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="openInvoice(\''+inv.id+'\')">✏️ تعديل</button>'+
+     '<button class="btn red" onclick="delInvoice(\''+inv.id+'\')">🗑 حذف</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="closeSheet()">إغلاق</button></div>';
+  openSheet(h);
+}
+/* ============ نوافذ ============ */
+function openSheet(html){$('#sheet').innerHTML=html;$('#sw').classList.add('on');}
+function closeSheet(){$('#sw').classList.remove('on');$('#sheet').innerHTML='';}
+
+/* ============ محرر الفاتورة ============ */
+let draft=null;
+function openInvoice(id){
+  if(id){const inv=S.invoices.find(i=>i.id===id);draft=JSON.parse(JSON.stringify(inv));}
+  else draft={id:uid(),date:today(),supplier:'',no:'',lines:[{name:'',qty:1,buy:0,sell:0}],payments:[],note:''};
+  drawInvoiceEditor();
+}
+function drawInvoiceEditor(){
+  let h='<h3>'+(S.invoices.some(i=>i.id===draft.id)?'تعديل فاتورة':'فاتورة تاجر جديدة')+'</h3>';
+  h+='<label>اسم التاجر</label><input id="i_sup" value="'+esc(draft.supplier)+'" placeholder="مثال: تاجر الجملة">';
+  h+='<div class="row"><div><label>تاريخ الفاتورة</label><input type="date" id="i_date" value="'+esc(draft.date)+'"></div>'+
+     '<div><label>رقم الفاتورة</label><input id="i_no" value="'+esc(draft.no||'')+'" placeholder="اختياري"></div></div>';
+  h+='<label style="margin-top:14px">الأصناف</label>';
+  h+='<div class="lrow" style="margin-bottom:2px"><div class="hdr-l">الصنف</div><div class="hdr-l">كمية</div><div class="hdr-l">شراء</div><div class="hdr-l">بيع</div><div></div></div>';
+  h+='<div id="lines"></div>';
+  h+='<button class="btn alt" style="margin-top:6px" onclick="addLine()">＋ صنف</button>';
+  h+='<div class="total"><span>إجمالي الشراء</span><span id="t_cost">0</span></div>';
+  h+='<div class="total"><span>إجمالي البيع</span><span id="t_ret">0</span></div>';
+  h+='<div class="total"><span>الربح المتوقع</span><span id="t_pro" class="g">0</span></div>';
+  h+='<div class="row" style="margin-top:14px"><button class="btn" onclick="saveInvoice()">حفظ الفاتورة</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="closeSheet()">إلغاء</button></div>';
+  openSheet(h);
+  draft.lines.forEach(l=>addLine(l));
+  recalc();
+}
+function addLine(l){
+  const d=l||{name:'',qty:1,buy:0,sell:0};
+  const w=document.createElement('div');w.className='lrow';
+  w.innerHTML='<input class="lname" value="'+esc(d.name)+'" placeholder="اسم الصنف">'+
+    '<input class="lqty" type="number" inputmode="decimal" value="'+(d.qty===0?'':d.qty)+'" placeholder="0">'+
+    '<input class="lbuy" type="number" inputmode="decimal" value="'+(d.buy||'')+'" placeholder="0">'+
+    '<input class="lsell" type="number" inputmode="decimal" value="'+(d.sell||'')+'" placeholder="0">'+
+    '<button class="x" onclick="this.parentNode.remove();recalc()">×</button>';
+  w.querySelectorAll('input').forEach(i=>i.addEventListener('input',recalc));
+  $('#lines').appendChild(w);recalc();
+}
+function readLines(){return $$('#lines .lrow').map(r=>({name:r.querySelector('.lname').value.trim(),qty:num(r.querySelector('.lqty').value),buy:num(r.querySelector('.lbuy').value),sell:num(r.querySelector('.lsell').value)}));}
+function recalc(){
+  const ls=readLines();let c=0,t=0;
+  ls.forEach(l=>{c+=l.qty*l.buy;t+=l.qty*l.sell;});
+  if($('#t_cost'))$('#t_cost').textContent=fm(c);
+  if($('#t_ret'))$('#t_ret').textContent=fm(t);
+  if($('#t_pro'))$('#t_pro').textContent=fm(t-c);
+}
+function saveInvoice(){
+  draft.supplier=$('#i_sup').value.trim();draft.date=$('#i_date').value||today();draft.no=$('#i_no').value.trim();
+  draft.lines=readLines().filter(l=>l.name||l.qty||l.buy||l.sell);
+  if(!draft.lines.length){toast('ضيف صنف واحد على الأقل');return;}
+  const i=S.invoices.findIndex(x=>x.id===draft.id);
+  if(i>=0)S.invoices[i]=draft;else S.invoices.push(draft);
+  if(!save())return;
+  closeSheet();toast('تم حفظ الفاتورة');go('supplier','inv');
+}
+function delInvoice(id){
+  if(!confirm('تحذف الفاتورة وكل دفعاتها؟'))return;
+  S.invoices=S.invoices.filter(i=>i.id!==id);save();closeSheet();toast('اتحذفت');go('supplier');
+}
+function openPayment(invId){
+  const inv=S.invoices.find(i=>i.id===invId);if(!inv)return;const x=invTotals(inv);
+  let h='<h3>دفعة للتاجر</h3><div class="mini">الباقي على الفاتورة: <b>'+fm(x.remaining)+'</b></div>';
+  h+='<label>المبلغ</label><input id="p_amt" type="number" inputmode="decimal" placeholder="0">';
+  h+='<label>التاريخ</label><input id="p_date" type="date" value="'+today()+'">';
+  h+='<div class="row" style="margin-top:14px"><button class="btn" onclick="savePayment(\''+invId+'\')">حفظ الدفعة</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="closeSheet()">إلغاء</button></div>';
+  h+='<div class="mini">الدفعة بتنزل تلقائي في «النقدي» كمنصرف.</div>';
+  openSheet(h);
+}
+function savePayment(invId){
+  const inv=S.invoices.find(i=>i.id===invId);if(!inv)return;
+  const amt=num($('#p_amt').value);if(amt<=0){toast('اكتب المبلغ');return;}
+  inv.payments=inv.payments||[];inv.payments.push({id:uid(),amount:amt,date:$('#p_date').value||today()});
+  save();closeSheet();toast('اتسجلت الدفعة');openInvoiceDetail(invId);
+}
+function delPayment(invId,pid){
+  const inv=S.invoices.find(i=>i.id===invId);if(!inv)return;
+  if(!confirm('تحذف الدفعة؟'))return;
+  inv.payments=(inv.payments||[]).filter(p=>p.id!==pid);save();openInvoiceDetail(invId);
+}
+
+/* ============ التقريشات ============ */
+function viewLedgers(){
+  const g=SUB.ledgers||'officers';
+  const name=g==='officers'?'تقريشة صف ظباط':'تقريشة جنود';
+  const t=ledgerTotals(g),pm=personMap(g);
+  let h='<div class="tabs2"><button class="'+(g==='officers'?'on':'')+'" onclick="go(\'ledgers\',\'officers\')">صف ظباط</button>'+
+    '<button class="'+(g==='soldiers'?'on':'')+'" onclick="go(\'ledgers\',\'soldiers\')">جنود</button></div>';
+  h+='<div class="hero"><div class="lbl">'+name+' — الباقي عند الناس</div><div class="big a">'+fm(t.remaining)+' <small>'+esc(S.settings.currency)+'</small></div>'+
+     '<div class="sub">إجمالي عليهم '+fm(t.charge)+' • سددوا '+fm(t.pay)+'</div></div>';
+  h+='<button class="btn" onclick="openLedgerEntry(\''+g+'\')">＋ حركة جديدة (مبلغ / سداد)</button>';
+  h+='<div class="sec"><h2>الأرصدة حسب الشخص</h2></div>';
+  if(!pm.length)h+='<div class="empty">مفيش أسماء لسه</div>';
+  pm.forEach(p=>{
+    h+='<div class="item"><div class="l1"><div class="nm">'+esc(p.person)+'</div><div class="am '+(p.remaining>0.01?'a':(p.remaining<0?'g':''))+'">'+fm(p.remaining)+'</div></div>'+
+      '<div class="l2"><span>عليه '+fm(p.charge)+'</span><span>سدد '+fm(p.pay)+'</span><span>آخر حركة '+dshort(p.last)+'</span></div>'+
+      '<div class="l3"><button class="btn sm" onclick="openLedgerEntry(\''+g+'\',\''+esc(p.person)+'\')">سداد</button></div></div>';
+  });
+  h+='<div class="sec"><h2>كل الحركات</h2></div>';
+  const rows=(S.ledgers[g]||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  if(!rows.length)h+='<div class="empty">مفيش حركات</div>';
+  rows.forEach(e=>{
+    h+='<div class="item"><div class="l1"><div class="nm" style="font-size:15px">'+esc(e.person||'—')+'</div>'+
+      '<div class="am">'+(num(e.charge)?('<span class="a">'+fm(e.charge)+'</span>'):'')+(num(e.pay)?(' <span class="g">'+fm(e.pay)+'</span>'):'')+'</div></div>'+
+      '<div class="l2"><span>'+dshort(e.date)+'</span>'+(num(e.charge)?'<span class="pill a">عليه</span>':'')+(num(e.pay)?'<span class="pill g">سداد</span>':'')+
+      (e.note?'<span>'+esc(e.note)+'</span>':'')+'<button class="btn red sm" onclick="delLedger(\''+g+'\',\''+e.id+'\')">حذف</button></div></div>';
+  });
+  h+='<div class="mini">«عليه» = مبلغ اتسجل على الشخص. «سداد» = دفعة قبضتها، وبتنزل تلقائي في «النقدي» كوارد.</div>';
+  return h;
+}
+function openLedgerEntry(g,person){
+  const name=g==='officers'?'تقريشة صف ظباط':'تقريشة جنود';
+  let h='<h3>حركة — '+name+'</h3>';
+  h+='<label>الاسم</label><input id="l_person" value="'+esc(person||'')+'" placeholder="اسم الشخص">';
+  h+='<div class="row"><div><label>مبلغ عليه</label><input id="l_charge" type="number" inputmode="decimal" placeholder="0"></div>'+
+     '<div><label>مبلغ سداد</label><input id="l_pay" type="number" inputmode="decimal" placeholder="0"></div></div>';
+  h+='<label>التاريخ</label><input id="l_date" type="date" value="'+today()+'">';
+  h+='<label>ملاحظة</label><input id="l_note" placeholder="اختياري">';
+  h+='<div class="row" style="margin-top:14px"><button class="btn" onclick="saveLedger(\''+g+'\')">حفظ</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="closeSheet()">إلغاء</button></div>';
+  openSheet(h);
+}
+function saveLedger(g){
+  const person=$('#l_person').value.trim();
+  if(!person){toast('اكتب الاسم');return;}
+  const e={id:uid(),person:person,charge:num($('#l_charge').value),pay:num($('#l_pay').value),date:$('#l_date').value||today(),note:$('#l_note').value.trim()};
+  if(!e.charge&&!e.pay){toast('اكتب مبلغ عليه أو سداد');return;}
+  S.ledgers[g].push(e);save();closeSheet();toast('اتسجلت الحركة');go('ledgers',g);
+}
+function delLedger(g,id){
+  if(!confirm('تحذف الحركة؟'))return;
+  S.ledgers[g]=S.ledgers[g].filter(e=>e.id!==id);save();toast('اتحذفت');go('ledgers',g);
+}
+/* ============ بضاعة مرحلة ============ */
+function viewCarry(){
+  const t=carryTotals();
+  let h='<div class="hero"><div class="lbl">بضاعة مرحلة (منقولة للفترة الجديدة)</div><div class="big b">'+fm(t.value)+' <small>'+esc(S.settings.currency)+'</small></div>'+
+    '<div class="sub">'+t.count+' تسجيل • '+fm(t.qty)+' وحدة • بسعر الشراء</div></div>';
+  h+='<button class="btn" onclick="openCarry()">＋ بضاعة مرحلة جديدة</button>';
+  h+='<div class="sec"><h2>التسجيلات</h2></div>';
+  if(!S.carry.length)h+='<div class="empty">مفيش بضاعة مرحلة مسجلة</div>';
+  S.carry.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).forEach(c=>{
+    let v=0;(c.lines||[]).forEach(l=>v+=num(l.qty)*num(l.cost));
+    h+='<div class="item"><div class="l1"><div class="nm">'+dshort(c.date)+'</div><div class="am b">'+fm(v)+'</div></div>'+
+      '<div class="l2"><span>'+(c.lines||[]).length+' صنف</span>'+(c.note?'<span>'+esc(c.note)+'</span>':'')+
+      '<button class="btn red sm" onclick="delCarry(\''+c.id+'\')">حذف</button></div>';
+    (c.lines||[]).forEach(l=>{h+='<div class="l2" style="margin:2px 0 0"><span>'+esc(l.name||'صنف')+'</span><span>'+fm(l.qty)+' × '+fm(l.cost)+'</span><span>'+fm(num(l.qty)*num(l.cost))+'</span></div>';});
+    h+='</div>';
+  });
+  h+='<div class="mini">البضاعة المرحلة = البضاعة اللي عندك آخر الفترة وبتتنقل للفترة الجديدة بقيمتها بسعر الشراء. بتتحسب في الموقف كأصل عندك، ومش بتنزل من النقدي.</div>';
+  return h;
+}
+function openCarry(){
+  draft={id:uid(),date:today(),lines:[{name:'',qty:1,cost:0}],note:''};
+  let h='<h3>بضاعة مرحلة</h3><label>التاريخ</label><input id="c_date" type="date" value="'+today()+'">';
+  h+='<label style="margin-top:12px">الأصناف</label>';
+  h+='<div class="lrow" style="margin-bottom:2px"><div class="hdr-l">الصنف</div><div class="hdr-l">كمية</div><div class="hdr-l">سعر الشراء</div><div class="hdr-l">القيمة</div><div></div></div>';
+  h+='<div id="clines"></div>';
+  h+='<button class="btn alt" style="margin-top:6px" onclick="addCLine()">＋ صنف</button>';
+  h+='<div class="total"><span>إجمالي القيمة</span><span id="c_total">0</span></div>';
+  h+='<label>ملاحظة</label><input id="c_note" placeholder="اختياري">';
+  h+='<div class="row" style="margin-top:14px"><button class="btn" onclick="saveCarry()">حفظ</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="closeSheet()">إلغاء</button></div>';
+  openSheet(h);addCLine();
+}
+function addCLine(){
+  const w=document.createElement('div');w.className='lrow';
+  w.innerHTML='<input class="cn" placeholder="اسم الصنف"><input class="cq" type="number" inputmode="decimal" placeholder="0">'+
+    '<input class="cc" type="number" inputmode="decimal" placeholder="0"><div class="hdr-l cval">0</div>'+
+    '<button class="x" onclick="this.parentNode.remove();cRecalc()">×</button>';
+  w.querySelectorAll('input').forEach(i=>i.addEventListener('input',cRecalc));
+  $('#clines').appendChild(w);cRecalc();
+}
+function cRecalc(){
+  let t=0;
+  $$('#clines .lrow').forEach(r=>{const v=num(r.querySelector('.cq').value)*num(r.querySelector('.cc').value);
+    r.querySelector('.cval').textContent=fm(v);t+=v;});
+  if($('#c_total'))$('#c_total').textContent=fm(t);
+}
+function saveCarry(){
+  const lines=$$('#clines .lrow').map(r=>({name:r.querySelector('.cn').value.trim(),qty:num(r.querySelector('.cq').value),cost:num(r.querySelector('.cc').value)})).filter(l=>l.name||l.qty||l.cost);
+  if(!lines.length){toast('ضيف صنف');return;}
+  S.carry.push({id:draft.id,date:$('#c_date').value||today(),lines:lines,note:$('#c_note').value.trim()});
+  save();closeSheet();toast('اتحفظت');go('carry');
+}
+function delCarry(id){if(!confirm('تحذف التسجيل؟'))return;S.carry=S.carry.filter(c=>c.id!==id);save();toast('اتحذف');go('carry');}
+
+/* ============ نثريات (مشتريات) ============ */
+function viewPetty(){
+  const t=pettyTotal();
+  let h='<div class="hero"><div class="lbl">نثريات (مشتريات)</div><div class="big r">'+fm(t)+' <small>'+esc(S.settings.currency)+'</small></div>'+
+    '<div class="sub">'+S.petty.length+' حركة • كلها بتنزل من النقدي</div></div>';
+  h+='<button class="btn" onclick="openPetty()">＋ مصروف جديد</button>';
+  h+='<div class="sec"><h2>الحركات</h2></div>';
+  if(!S.petty.length)h+='<div class="empty">مفيش مصاريف مسجلة</div>';
+  S.petty.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).forEach(e=>{
+    h+='<div class="item"><div class="l1"><div class="nm" style="font-size:16px">'+esc(e.desc||'مصروف')+'</div><div class="am r">'+fm(e.amount)+'</div></div>'+
+      '<div class="l2"><span>'+dshort(e.date)+'</span>'+(e.cat?'<span class="pill">'+esc(e.cat)+'</span>':'')+
+      '<button class="btn red sm" onclick="delPetty(\''+e.id+'\')">حذف</button></div></div>';
+  });
+  return h;
+}
+function openPetty(){
+  let h='<h3>مصروف — نثريات (مشتريات)</h3>';
+  h+='<label>البيان</label><input id="n_desc" placeholder="مثال: شاي وسكر، لمبات، تنظيف">';
+  h+='<div class="row"><div><label>المبلغ</label><input id="n_amt" type="number" inputmode="decimal" placeholder="0"></div>'+
+     '<div><label>التاريخ</label><input id="n_date" type="date" value="'+today()+'"></div></div>';
+  h+='<label>النوع</label><select id="n_cat"><option>مشتريات بضاعة</option><option>مصاريف تشغيل</option><option>صيانة</option><option>نقل</option><option>أخرى</option></select>';
+  h+='<div class="row" style="margin-top:14px"><button class="btn" onclick="savePetty()">حفظ</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="closeSheet()">إلغاء</button></div>';
+  openSheet(h);
+}
+function savePetty(){
+  const amt=num($('#n_amt').value);if(amt<=0){toast('اكتب المبلغ');return;}
+  S.petty.push({id:uid(),desc:$('#n_desc').value.trim(),amount:amt,date:$('#n_date').value||today(),cat:$('#n_cat').value});
+  save();closeSheet();toast('اتحفظ');go('petty');
+}
+function delPetty(id){if(!confirm('تحذف المصروف؟'))return;S.petty=S.petty.filter(e=>e.id!==id);save();toast('اتحذف');go('petty');}
+
+/* ============ الأوفيسات ============ */
+function viewOffice(){
+  const o=SUB.office||'قادة';
+  const t=officeTotals(o);
+  let h='<div class="tabs2"><button class="'+(o==='قادة'?'on':'')+'" onclick="go(\'office\',\'قادة\')">اوفيس قادة</button>'+
+    '<button class="'+(o==='ظباط'?'on':'')+'" onclick="go(\'office\',\'ظباط\')">اوفيس ظباط</button></div>';
+  h+='<div class="hero"><div class="lbl">رصيد عهدة اوفيس '+o+'</div><div class="big v2">'+fm(t.balance)+' <small>'+esc(S.settings.currency)+'</small></div>'+
+     '<div class="sub">استلم '+fm(t.in)+' • صرف '+fm(t.out)+' • رد '+fm(t.back)+'</div></div>';
+  h+='<button class="btn" onclick="openOffice(\''+o+'\')">＋ حركة للاوفيس</button>';
+  h+='<div class="sec"><h2>الحركات</h2></div>';
+  const rows=S.office.filter(e=>e.office===o).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  if(!rows.length)h+='<div class="empty">مفيش حركات</div>';
+  rows.forEach(e=>{
+    const cls=e.type==='عهدة'?'g':(e.type==='مصروف'?'r':'b');
+    h+='<div class="item"><div class="l1"><div class="nm" style="font-size:15px">'+esc(e.desc||e.type)+'</div><div class="am '+cls+'">'+fm(e.amount)+'</div></div>'+
+      '<div class="l2"><span>'+dshort(e.date)+'</span><span class="pill '+cls+'">'+esc(e.type)+'</span>'+
+      '<button class="btn red sm" onclick="delOffice(\''+e.id+'\')">حذف</button></div></div>';
+  });
+  h+='<div class="mini">«عهدة» = فلوس خرجت من النقدي للاوفيس (بتنزل منصرف في النقدي). «مصروف» = الاوفيس صرف من عهدته (مش بتأثر على النقدي). «رد» = فلوس رجعت من الاوفيس للنقدي (بتنزل وارد).</div>';
+  return h;
+}
+function openOffice(o){
+  let h='<h3>حركة — اوفيس '+o+'</h3>';
+  h+='<label>النوع</label><select id="o_type"><option>عهدة</option><option>مصروف</option><option>رد</option></select>';
+  h+='<label>البيان</label><input id="o_desc" placeholder="مثال: عهدة شهر ديسمبر">';
+  h+='<div class="row"><div><label>المبلغ</label><input id="o_amt" type="number" inputmode="decimal" placeholder="0"></div>'+
+     '<div><label>التاريخ</label><input id="o_date" type="date" value="'+today()+'"></div></div>';
+  h+='<div class="row" style="margin-top:14px"><button class="btn" onclick="saveOffice(\''+o+'\')">حفظ</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="closeSheet()">إلغاء</button></div>';
+  openSheet(h);
+}
+function saveOffice(o){
+  const amt=num($('#o_amt').value);if(amt<=0){toast('اكتب المبلغ');return;}
+  S.office.push({id:uid(),office:o,type:$('#o_type').value,desc:$('#o_desc').value.trim(),amount:amt,date:$('#o_date').value||today()});
+  save();closeSheet();toast('اتحفظ');go('office',o);
+}
+function delOffice(id){if(!confirm('تحذف الحركة؟'))return;S.office=S.office.filter(e=>e.id!==id);save();toast('اتحذفت');go('office',SUB.office||'قادة');}
+/* ============ النقدي ============ */
+function viewCash(){
+  const bal=cashBalance(),mv=cashMovements();
+  const inn=r2(mv.filter(m=>m.dir>0).reduce((a,m)=>a+m.amount,0)),out=r2(mv.filter(m=>m.dir<0).reduce((a,m)=>a+m.amount,0));
+  let h='<div class="hero"><div class="lbl">النقدي الحالي (الصندوق)</div><div class="big '+(bal<0?'r':'')+'">'+fm(bal)+' <small>'+esc(S.settings.currency)+'</small></div>'+
+    '<div class="sub">داخل '+fm(inn)+' • خارج '+fm(out)+'</div></div>';
+  h+='<div class="row"><button class="btn" onclick="openCashManual()">＋ حركة نقدي يدوية</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="go(\'settings\')">⚙️ الرصيد الافتتاحي</button></div>';
+  h+='<div class="sec"><h2>كل الحركات ('+mv.length+')</h2></div>';
+  if(!mv.length)h+='<div class="empty">مفيش حركات</div>';
+  mv.forEach(m=>{
+    h+='<div class="item"><div class="l1"><div class="nm" style="font-size:15px">'+esc(m.desc)+'</div>'+
+      '<div class="am '+(m.dir>0?'g':'r')+'">'+(m.dir>0?'+':'−')+fm(m.amount)+'</div></div>'+
+      '<div class="l2"><span>'+dshort(m.date)+'</span><span class="pill">'+esc(m.src)+'</span></div></div>';
+  });
+  h+='<div class="mini">النقدي بيتجمع أوتوماتيك من: التحصيل في التقريشات (وارد) • دفعات التجار (منصرف) • النثريات (منصرف) • عُهد الأوفيسات (منصرف) والردود (وارد). الحركة اليدوية للباقي زي مبيعات نقدية أو إيداع.</div>';
+  return h;
+}
+function openCashManual(){
+  let h='<h3>حركة نقدي يدوية</h3>';
+  h+='<label>النوع</label><select id="m_dir"><option value="in">وارد (دخل الصندوق)</option><option value="out">منصرف (خرج من الصندوق)</option></select>';
+  h+='<label>البيان</label><input id="m_desc" placeholder="مثال: مبيعات نقدية، إيداع، تسوية">';
+  h+='<div class="row"><div><label>المبلغ</label><input id="m_amt" type="number" inputmode="decimal" placeholder="0"></div>'+
+     '<div><label>التاريخ</label><input id="m_date" type="date" value="'+today()+'"></div></div>';
+  h+='<div class="row" style="margin-top:14px"><button class="btn" onclick="saveCashManual()">حفظ</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="closeSheet()">إلغاء</button></div>';
+  openSheet(h);
+}
+function saveCashManual(){
+  const amt=num($('#m_amt').value);if(amt<=0){toast('اكتب المبلغ');return;}
+  S.cashManual.push({id:uid(),dir:$('#m_dir').value,desc:$('#m_desc').value.trim()||'حركة نقدي',amount:amt,date:$('#m_date').value||today()});
+  save();closeSheet();toast('اتحفظت');go('cash');
+}
+
+/* ============ المزيد ============ */
+function viewMore(){
+  const items=[
+    ['📦 بضاعة مرحلة','قيمة البضاعة اللي بتتنقل للفترة الجديدة','carry'],
+    ['🧺 نثريات (مشتريات)','مصاريف ومشتريات صغيرة','petty'],
+    ['🏛️ اوفيس قادة','عهدة ومصروف الاوفيس','office'],
+    ['💵 النقدي','الصندوق وكل حركاته','cash'],
+    ['💾 النسخة الاحتياطية','تصدير واسترجاع ونسخ داخلية','backup'],
+    ['📖 طريقة الحساب','شرح كل قسم بالتفصيل','guide'],
+    ['⚙️ الإعدادات','اسم الكانتين والرصيد الافتتاحي','settings']
+  ];
+  let h='<div class="sec"><h2>أقسام البرنامج</h2></div>';
+  items.forEach(it=>{h+='<div class="item" onclick="go(\''+it[2]+'\')"><div class="l1"><div class="nm">'+it[0]+'</div><span class="pill">›</span></div>'+
+    '<div class="l2"><span>'+it[1]+'</span></div></div>';});
+  h+='<div class="mini">البرنامج شغال أوفلاين ١٠٠٪ — مفيش أي نت. البيانات على الموبايل ده بس. اعمل نسخة احتياطية كل فترة من «النسخة الاحتياطية».</div>';
+  return h;
+}
+
+/* ============ النسخة الاحتياطية ============ */
+function viewBackup(){
+  const snaps=snapList();
+  let h='<div class="hero"><div class="lbl">نسخة احتياطية</div><div class="big" style="font-size:26px">تصدير / استرجاع</div>'+
+    '<div class="sub">آخر حفظ: '+(S.updatedAt?new Date(S.updatedAt).toLocaleString('ar-EG'):'—')+'</div></div>';
+  h+='<button class="btn" onclick="exportData()">⬇️ تصدير نسخة (ملف)</button>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="$(\'#imp\').click()">⬆️ استرجاع من ملف</button></div>';
+  h+='<input id="imp" type="file" accept="application/json,.json" style="display:none" onchange="importData(this)">';
+  h+='<div class="sec"><h2>نسخ داخلية تلقائية</h2></div>';
+  snaps.forEach((s,i)=>{if(!s){h+='<div class="item"><div class="l2"><span>نسخة '+(i+1)+': فاضية</span></div></div>';return;}
+    h+='<div class="item"><div class="l1"><div class="nm" style="font-size:15px">نسخة '+(i+1)+'</div><div class="am" style="font-size:14px">'+new Date(s.ts).toLocaleString('ar-EG')+'</div></div>'+
+      '<div class="l3"><button class="btn sm" onclick="restoreSnap(\''+s.key+'\')">استرجاع</button></div></div>';});
+  h+='<div class="sec"><h2>منطقة خطر</h2></div>';
+  h+='<button class="btn red" onclick="resetAll()">🗑 مسح كل البيانات</button>';
+  h+='<div class="mini">النسخة بتتحفظ تلقائي في ٣ خانات بالتبادل مع كل تعديل. لو حصل أي مشكلة، ارجع لنسخة من فوق. الأفضل كمان تصدّر ملف كل أسبوع وتحفظه على الواتس أو الدرايف.</div>';
+  return h;
+}
+function exportData(){
+  try{
+    const name='canteen-backup-'+today()+'.json';
+    const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+    toast('تم تصدير الملف');
+  }catch(e){toast('التصدير مش شغال هنا — جرّب من كروم');}
+}
+function importData(inp){
+  const f=inp.files&&inp.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{
+    const d=JSON.parse(rd.result);
+    if(!d||typeof d!=='object'||!('invoices' in d)){toast('الملف مش نسخة كانتين');return;}
+    if(!confirm('هيتم استبدال البيانات الحالية بالملف. متأكد؟'))return;
+    S=migrate(d);save();toast('تم الاسترجاع');go('home');
+  }catch(e){toast('الملف مش مقروء');}};
+  rd.readAsText(f);
+}
+function restoreSnap(k){
+  if(!confirm('ترجع للنسخة دي؟ البيانات الحالية هتتستبدل.'))return;
+  try{const o=JSON.parse(localStorage.getItem(k)||'null');if(!o||!o.data){toast('النسخة فاضية');return;}
+    S=migrate(o.data);save();toast('تم الاسترجاع');go('home');}catch(e){toast('مش قادر أسترجع');}
+}
+function resetAll(){
+  if(!confirm('هيتم مسح كل الفواتير والتقريشات والنثريات وحركات النقدي. متأكد؟'))return;
+  if(!confirm('آخر تأكيد: مسح نهائي للبيانات الحالية؟'))return;
+  S=blankState();save();toast('اتمسح كله');go('home');
+}
+
+/* ============ الإعدادات ============ */
+function viewSettings(){
+  let h='<div class="sec"><h2>الإعدادات</h2></div>';
+  h+='<label>اسم الكانتين</label><input id="s_unit" value="'+esc(S.settings.unit||'')+'">';
+  h+='<label>الرصيد الافتتاحي للنقدي</label><input id="s_open" type="number" inputmode="decimal" value="'+(S.settings.opening||'')+'">';
+  h+='<label>تاريخ الرصيد الافتتاحي</label><input id="s_date" type="date" value="'+esc(S.settings.openingDate||today())+'">';
+  h+='<div class="row" style="margin-top:14px"><button class="btn" onclick="saveSettings()">حفظ</button></div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="go(\'home\')">رجوع</button></div>';
+  h+='<div class="mini">الرصيد الافتتاحي = الفلوس اللي كانت في الصندوق قبل ما تبدأ تسجل على البرنامج.</div>';
+  return h;
+}
+function saveSettings(){
+  S.settings.unit=$('#s_unit').value.trim()||'كانتين الوحدة';
+  S.settings.opening=num($('#s_open').value);
+  S.settings.openingDate=$('#s_date').value||today();
+  save();$('#ttl').textContent=S.settings.unit;toast('اتحفظت الإعدادات');go('home');
+}
+
+/* ============ طريقة الحساب ============ */
+function viewGuide(){
+  let h='<div class="sec"><h2>طريقة الحساب</h2></div>';
+  h+='<div class="item"><div class="nm">🧾 فواتير التاجر (أجل)</div><div class="l2" style="display:block">كل فاتورة بتسجل فيها الأصناف بالكمية وسعر الشراء وسعر البيع. إجمالي الشراء = اللي عليك للتاجر. أي دفعة بتسجلها بتقلل الباقي وبتنزل منصرف في النقدي.</div></div>';
+  h+='<div class="item"><div class="nm">📈 ربح فواتير التاجر</div><div class="l2" style="display:block">ربح الفاتورة = (سعر البيع − سعر الشراء) × الكمية لكل صنف. الرقم ده ربح <b>متوقع</b> لما البضاعة تتباع بأسعار البيع. لو عايز ربح محقق بالسنتة، لازم نسجل المبيعات — قولّي وأضيفها.</div></div>';
+  h+='<div class="item"><div class="nm">📦 بضاعة مرحلة</div><div class="l2" style="display:block">قيمة البضاعة اللي عندك في آخر الفترة، بسعر الشراء، وبتتنقل للفترة الجديدة. بتظهر كأصل عندك، ومش بتنزل من النقدي.</div></div>';
+  h+='<div class="item"><div class="nm">📋 تقريشة صف ظباط / جنود</div><div class="l2" style="display:block">لكل شخص: «عليه» المبلغ اللي اخده أو اتحسب عليه، و«سداد» اللي دفعه. الباقي = عليه − سداد. كل سداد بينزل وارد في النقدي.</div></div>';
+  h+='<div class="item"><div class="nm">🧺 نثريات (مشتريات)</div><div class="l2" style="display:block">مصاريف ومشتريات صغيرة. كل مصروف بينزل منصرف في النقدي.</div></div>';
+  h+='<div class="item"><div class="nm">🏛️ اوفيس قادة / اوفيس ظباط</div><div class="l2" style="display:block">عهدة (فلوس استلمها الاوفيس من الصندوق، بتنزل منصرف) − مصروف (صرفه من عهدته، مش بيأثر على الصندوق) − رد (رجّعه للصندوق، بينزل وارد). الرصيد = عهدة − مصروف − رد.</div></div>';
+  h+='<div class="item"><div class="nm">💵 النقدي</div><div class="l2" style="display:block">الصندوق: رصيد افتتاحي + تحصيل التقريشات + ردود الاوفيس + الحركات اليدوية (مبيعات نقدية) − دفعات التجار − النثريات − عُهد الاوفيسات. أي حركة في أي قسم بتنعكس هنا أوتوماتيك.</div></div>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn alt" onclick="go(\'more\')">رجوع</button></div>';
+  return h;
+}
+
+/* ============ بيانات مثال ============ */
+function isEmptyData(){return !S.invoices.length&&!S.carry.length&&!S.petty.length&&!S.office.length&&!S.cashManual.length&&!(S.ledgers.officers||[]).length&&!(S.ledgers.soldiers||[]).length;}
+function loadDemo(){
+  if(!isEmptyData()&&!confirm('هيتم إضافة بيانات مثال للتجربة. نكمل؟'))return;
+  const iso=n=>new Date(Date.now()-n*86400000).toISOString().slice(0,10);
+  S.settings.unit=S.settings.unit||'كانتين الوحدة';
+  S.settings.opening=5000;S.settings.openingDate=iso(20);
+  S.invoices.push({id:uid(),date:iso(12),supplier:'تاجر الجملة — الحاج سيد',no:'1184',note:'',lines:[
+    {name:'شاي ٢٥٠ جم',qty:24,buy:38,sell:45},{name:'سكر ١ كجم',qty:30,buy:26,sell:30},{name:'نسكافيه ٢٠٠ جم',qty:12,buy:95,sell:115}],
+    payments:[{id:uid(),amount:1000,date:iso(6)}]});
+  S.invoices.push({id:uid(),date:iso(5),supplier:'شركة النخبة — بسكويت وشيبسي',no:'2291',note:'',lines:[
+    {name:'بسكويت شاي',qty:40,buy:6.5,sell:8},{name:'شيبسي',qty:50,buy:4,sell:5.5}],payments:[]});
+  S.carry.push({id:uid(),date:iso(2),note:'جرد آخر الشهر',lines:[
+    {name:'مياه معدنية',qty:12,cost:5},{name:'عصير',qty:10,cost:7}]});
+  S.ledgers.officers.push({id:uid(),person:'م. أحمد فتحي',charge:450,pay:200,date:iso(9),note:''});
+  S.ledgers.officers.push({id:uid(),person:'ن. محمود عبد الله',charge:320,pay:320,date:iso(8),note:'سدّد كامل'});
+  S.ledgers.officers.push({id:uid(),person:'ك. ياسر',charge:150,pay:0,date:iso(4),note:''});
+  S.ledgers.soldiers.push({id:uid(),person:'ع. محمد صابر',charge:120,pay:60,date:iso(7),note:''});
+  S.ledgers.soldiers.push({id:uid(),person:'ع. كريم',charge:90,pay:0,date:iso(3),note:''});
+  S.ledgers.soldiers.push({id:uid(),person:'ع. طارق',charge:200,pay:100,date:iso(2),note:''});
+  S.petty.push({id:uid(),desc:'شاي وسكر للاوفيس',amount:240,date:iso(6),cat:'مصاريف تشغيل'});
+  S.petty.push({id:uid(),desc:'لمبات ومسامير',amount:85,date:iso(4),cat:'صيانة'});
+  S.petty.push({id:uid(),desc:'أكياس بلاستيك',amount:60,date:iso(2),cat:'مشتريات بضاعة'});
+  S.office.push({id:uid(),office:'قادة',type:'عهدة',desc:'عهدة الشهر',amount:1500,date:iso(10)});
+  S.office.push({id:uid(),office:'قادة',type:'مصروف',desc:'مصاريف الاوفيس',amount:620,date:iso(5)});
+  S.office.push({id:uid(),office:'ظباط',type:'عهدة',desc:'عهدة الشهر',amount:1000,date:iso(10)});
+  S.office.push({id:uid(),office:'ظباط',type:'مصروف',desc:'مصاريف الاوفيس',amount:380,date:iso(3)});
+  S.cashManual.push({id:uid(),dir:'in',desc:'مبيعات نقدية',amount:850,date:iso(3)});
+  save();toast('تم تحميل بيانات المثال');go('home');
+}
+
+/* ============ تشغيل ============ */
+$('#ttl').textContent=S.settings.unit||'حسابات الكانتين';
+render();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+</script>
+</body>
+</html>
