@@ -379,6 +379,8 @@ function viewHome(){
   let h='';
   h+='<div class="hero"><div class="lbl">النقدي الحالي</div><div class="big">'+fm(cash)+' <small>'+esc(S.settings.currency)+'</small></div>'+
      '<div class="sub">مستحق للتجار '+fm(inv.remaining)+' • مستحق من التقريشات '+fm(off.remaining+sol.remaining)+' • بضاعة مرحلة '+fm(car.value)+'</div></div>';
+  h+='<div class="warn" style="margin-top:10px;margin-bottom:0">⚠️ البيانات على الموبايل ده بس — لو مسحت بيانات الموقع أو «بيانات التصفح» من إعدادات المتصفح هتتمسح. نزّل نسخة بانتظام.</div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt sm" onclick="exportData()">⬇️ نزّل نسخة احتياطية دلوقتي</button></div>';
   h+='<div class="grid">';
   h+=card('🧾 فواتير التاجر (أجل)',fm(inv.remaining),'آجل غير مسدد من '+fm(inv.cost),'supplier');
   h+=card('📈 ربح فواتير التاجر',fm(inv.profit),'على '+inv.count+' فاتورة (متوقع)','supplier','profit','g');
@@ -396,9 +398,6 @@ function viewHome(){
     '<div class="l2"><span>'+dshort(m.date)+'</span><span class="pill">'+esc(m.src)+'</span></div></div>';});
   if(isEmptyData())h+='<div class="ok">البرنامج فاضي وبيبدأ من عندك. ابدأ من «التاجر» بفواتير التاجر، أو دوس تحت وشوفه ببيانات مثال.</div>'+
     '<div class="row" style="margin-top:8px"><button class="btn alt" onclick="loadDemo()">👀 شوفه ببيانات مثال</button></div>';
-  h+='<div class="warn" style="margin-top:12px">⚠️ البيانات محفوظة على الموبايل ده بس. لو مسحت بيانات الموقع أو «بيانات التصفح» من إعدادات المتصفح، البيانات هتتمسح ومش هترجع. نزّل نسخة احتياطية بانتظام واحفظها بره الموبايل.</div>';
-  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="exportData()">⬇️ نزّل نسخة احتياطية دلوقتي</button></div>';
-  h+='<div class="mini">البرنامج شغال أوفلاين ١٠٠٪ — مفيش نت مطلوب.</div>';
   return h;
 }
 function card(t,v,n,view,sub,cls){
