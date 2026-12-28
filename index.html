@@ -139,6 +139,43 @@ function migrate(d){
   d.v=1;
   return d;
 }
+/* ============ تخزين دائم على الموبايل (IndexedDB) ============ */
+const IDB_NAME='canteen_store',IDB_STORE='kv';
+let IDB=null,IDB_OK=false,PHOTOS={};
+function idbOpen(){
+  return new Promise(function(res){
+    try{
+      if(!window.indexedDB)return res(null);
+      const r=indexedDB.open(IDB_NAME,1);
+      r.onupgradeneeded=function(){try{const db=r.result;if(!db.objectStoreNames.contains(IDB_STORE))db.createObjectStore(IDB_STORE);}catch(e){}};
+      r.onsuccess=function(){res(r.result||null);};
+      r.onerror=function(){res(null);};
+      r.onblocked=function(){res(null);};
+    }catch(e){res(null);}
+  });
+}
+function idbGet(k){
+  return new Promise(function(res){
+    if(!IDB)return res(null);
+    try{
+      const q=IDB.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).get(k);
+      q.onsuccess=function(){res(q.result==null?null:q.result);};
+      q.onerror=function(){res(null);};
+    }catch(e){res(null);}
+  });
+}
+function idbSet(k,v){
+  return new Promise(function(res){
+    if(!IDB)return res(false);
+    try{
+      const tx=IDB.transaction(IDB_STORE,'readwrite');
+      tx.objectStore(IDB_STORE).put(v,k);
+      tx.oncomplete=function(){res(true);};
+      tx.onerror=function(){res(false);};
+      tx.onabort=function(){res(false);};
+    }catch(e){res(false);}
+  });
+}
 function snapList(){return SNAPS.map(k=>{try{const o=JSON.parse(localStorage.getItem(k)||'null');return o&&o.data?{key:k,ts:o.ts,data:o.data}:null;}catch(e){return null;}});}
 function load(){
   try{
@@ -160,10 +197,12 @@ function rotateSnaps(){
 }
 function save(){
   S.updatedAt=Date.now();
+  let ok=true;
+  if(IDB_OK){idbSet('state',S).then(function(done){if(!done)toast('مش قادر أحفظ — نزّل نسخة احتياطية حالًا');});}
   try{localStorage.setItem(KEY,JSON.stringify(S));}
-  catch(e){toast('مش قادر أحفظ — المساحة على الموبايل ممتلئة');return false;}
+  catch(e){ok=IDB_OK;if(!ok)toast('مش قادر أحفظ — المساحة على الموبايل ممتلئة');}
   rotateSnaps();
-  return true;
+  return ok;
 }
 let S=load();
 
@@ -207,10 +246,15 @@ function cashBalance(){return r2(cashMovements().reduce((a,m)=>a+m.dir*m.amount,
 
 /* ============ صور الفواتير ============ */
 const PKEY=id=>'cphoto_'+id;
-function getPhoto(id){try{return localStorage.getItem(PKEY(id))||null;}catch(e){return null;}}
-function setPhoto(id,url){try{localStorage.setItem(PKEY(id),url);return true;}catch(e){return false;}}
-function delPhoto(id){try{localStorage.removeItem(PKEY(id));}catch(e){}try{localStorage.removeItem('cocr_'+id);}catch(e){}}
-function getOcrPhoto(id){try{return localStorage.getItem('cocr_'+id)||getPhoto(id);}catch(e){return getPhoto(id);}}
+let photoSaveT=null;
+function savePhotos(){clearTimeout(photoSaveT);photoSaveT=setTimeout(function(){
+  if(!IDB_OK)return;
+  idbSet('photos',PHOTOS).then(function(ok){if(!ok)toast('الصورة مش اتحفظت — نزّل نسخة احتياطية');});
+},400);}
+function getPhoto(id){if(PHOTOS[id])return PHOTOS[id];try{return localStorage.getItem(PKEY(id))||null;}catch(e){return null;}}
+function setPhoto(id,url){PHOTOS[id]=url;savePhotos();return true;}
+function delPhoto(id){delete PHOTOS[id];delete PHOTOS['cocr_'+id];savePhotos();try{localStorage.removeItem(PKEY(id));}catch(e){}try{localStorage.removeItem('cocr_'+id);}catch(e){}}
+function getOcrPhoto(id){return PHOTOS['cocr_'+id]||getPhoto(id);}
 function photoMeta(id){const d=getPhoto(id);return d?{ts:Date.now(),bytes:Math.round(d.length*0.75)}:null;}
 function compressImage(file,max,q,cb){
   const MAX=max||1000,Q=q||0.6;
@@ -243,7 +287,7 @@ function pickPhoto(invId,src){
     compressImage(f,1000,0.6,(url,w,h)=>{
       if(!url){toast('الصورة مش مقروءة — جرب تاني');return;}
       if(!setPhoto(invId,url)){toast('مساحة الموبايل مليانة — امسح صور قديمة');return;}
-      compressImage(f,1700,0.75,(big)=>{if(big){try{localStorage.setItem('cocr_'+invId,big);}catch(e){}}});
+      compressImage(f,1700,0.75,(big)=>{if(big){PHOTOS['cocr_'+invId]=big;savePhotos();}});
       const inv=S.invoices.find(i=>i.id===invId);
       if(inv)inv.photo=photoMeta(invId);
       if(typeof draft!=='undefined'&&draft&&draft.id===invId)draft.photo=photoMeta(invId);
@@ -352,7 +396,9 @@ function viewHome(){
     '<div class="l2"><span>'+dshort(m.date)+'</span><span class="pill">'+esc(m.src)+'</span></div></div>';});
   if(isEmptyData())h+='<div class="ok">البرنامج فاضي وبيبدأ من عندك. ابدأ من «التاجر» بفواتير التاجر، أو دوس تحت وشوفه ببيانات مثال.</div>'+
     '<div class="row" style="margin-top:8px"><button class="btn alt" onclick="loadDemo()">👀 شوفه ببيانات مثال</button></div>';
-  h+='<div class="mini">كل حاجة محفوظة على الموبايل نفسه — مفيش نت مطلوب. اعمل نسخة احتياطية من زر «نسخة» فوق كل فترة.</div>';
+  h+='<div class="warn" style="margin-top:12px">⚠️ البيانات محفوظة على الموبايل ده بس. لو مسحت بيانات الموقع أو «بيانات التصفح» من إعدادات المتصفح، البيانات هتتمسح ومش هترجع. نزّل نسخة احتياطية بانتظام واحفظها بره الموبايل.</div>';
+  h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="exportData()">⬇️ نزّل نسخة احتياطية دلوقتي</button></div>';
+  h+='<div class="mini">البرنامج شغال أوفلاين ١٠٠٪ — مفيش نت مطلوب.</div>';
   return h;
 }
 function card(t,v,n,view,sub,cls){
@@ -745,7 +791,8 @@ function viewMore(){
 function viewBackup(){
   const snaps=snapList();
   let h='<div class="hero"><div class="lbl">نسخة احتياطية</div><div class="big" style="font-size:26px">تصدير / استرجاع</div>'+
-    '<div class="sub">آخر حفظ: '+(S.updatedAt?new Date(S.updatedAt).toLocaleString('ar-EG'):'—')+'</div></div>';
+    '<div class="sub">آخر حفظ: '+(S.updatedAt?new Date(S.updatedAt).toLocaleString('ar-EG'):'—')+'</div>'+
+    '<div class="sub">التخزين: '+(IDB_OK?'دائم على الموبايل ✔':'تخزين المتصفح العادي')+'</div></div>';
   h+='<button class="btn" onclick="exportData()">⬇️ تصدير نسخة (ملف)</button>';
   h+='<div class="row" style="margin-top:8px"><button class="btn alt" onclick="$(\'#imp\').click()">⬆️ استرجاع من ملف</button></div>';
   h+='<input id="imp" type="file" accept="application/json,.json" style="display:none" onchange="importData(this)">';
@@ -756,11 +803,14 @@ function viewBackup(){
   h+='<div class="sec"><h2>منطقة خطر</h2></div>';
   h+='<button class="btn red" onclick="resetAll()">🗑 مسح كل البيانات</button>';
   h+='<div class="mini">النسخة بتتحفظ تلقائي في ٣ خانات بالتبادل مع كل تعديل. لو حصل أي مشكلة، ارجع لنسخة من فوق. الأفضل كمان تصدّر ملف كل أسبوع وتحفظه على الواتس أو الدرايف.</div>';
+  h+='<div class="warn">⚠️ لو مسحت بيانات الموقع أو «بيانات التصفح» من إعدادات المتصفح، كل حاجة على الموبايل هتتمسح. الملف اللي بتصدّره هو اللي بيرجع البيانات.</div>';
   return h;
 }
 function exportData(){
   try{
-    const name='canteen-backup-'+today()+'.json';
+    const nd=new Date();
+    const hm=String(nd.getHours()).padStart(2,'0')+String(nd.getMinutes()).padStart(2,'0');
+    const name='canteen-backup-'+today()+'-'+hm+'.json';
     const photos={};
     S.invoices.forEach(i=>{if(i.photo){const d=getPhoto(i.id);if(d)photos[i.id]=d;}});
     const payload=Object.assign({},S,{photos:photos});
@@ -980,9 +1030,40 @@ function applyOcr(){
 }
 
 /* ============ تشغيل ============ */
-$('#ttl').textContent=S.settings.unit||'حسابات الكانتين';
-render();
-if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+function start(){
+  $('#ttl').textContent=S.settings.unit||'حسابات الكانتين';
+  render();
+  if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+}
+function boot(){
+  idbOpen().then(function(db){
+    IDB=db;IDB_OK=!!db;
+    if(!IDB_OK){start();return;}
+    return idbGet('photos').then(function(p){
+      if(p&&typeof p==='object')PHOTOS=p;
+      return idbGet('state');
+    }).then(function(st){
+      if(st&&st.invoices){S=migrate(st);}
+      else{
+        S=migrate(S);
+        try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+          if(!k)continue;
+          if(k.indexOf('cphoto_')===0)PHOTOS[k.slice(7)]=localStorage.getItem(k);
+          else if(k.indexOf('cocr_')===0)PHOTOS['cocr_'+k.slice(5)]=localStorage.getItem(k);
+        }}catch(e){}
+        idbSet('state',S);
+        idbSet('photos',PHOTOS).then(function(ok){
+          if(!ok)return;
+          try{const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);
+            if(k&&(k.indexOf('cphoto_')===0||k.indexOf('cocr_')===0))del.push(k);}
+            del.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});}catch(e){}
+        });
+      }
+      start();
+    }).catch(function(){start();});
+  });
+}
+boot();
 </script>
 </body>
 </html>
